@@ -1,8 +1,8 @@
 {
-  "name": "GoalGenie",
+  "name": "quickwin",
   "private": true,
   "version": "0.0.0",
-  "homepage": "https://goalgenie.onrender.com/",
+  "homepage": "https://quickwin.onrender.com/",
   "proxy": "*",
   "type": "module",
   "scripts": {

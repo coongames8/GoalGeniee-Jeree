@@ -1,39 +1,15 @@
 {
-  "short_name": "Goal Genie",
-  "name": "Goal Genie - Fixed VIP Football Tips",
-  "homepage": "https://goalgenie.onrender.com",
+  "short_name": "QuickWin",
+  "name": "QuickWin - Fixed VIP Football Tips",
+  "homepage": "https://quickwin.onrender.com",
   "version": "0.2.0",
   "description": "Get all the latest Fixed VIP Tips, Football Predictions, Betting Odds and livescores, results & fixtures for all leagues and competitions.",
   "icons": [
     {
-      "src": "logo16.png",
-      "sizes": "16x16",
-      "type": "image/png"
-    },
-    {
-      "src": "logo32.png",
-      "sizes": "32x32",
-      "type": "image/png"
-    },
-    {
-      "src": "logo120.png",
-      "sizes": "120x120",
-      "type": "image/png"
-    },
-    {
-      "src": "logo152.png",
-      "sizes": "152x152",
-      "type": "image/png"
-    },
-    {
-      "src": "logo180.png",
-      "sizes": "180x180",
-      "type": "image/png"
-    },
-    {
       "src": "logo192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "logo512.png",
@@ -42,16 +18,10 @@
       "purpose": "any"
     },
     {
-      "src": "maskable512.png",
+      "src": "logo512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
-    },
-    {
-      "src": "icon144.png",
-      "sizes": "144x144",
-      "type": "image/png",
-      "purpose": "any"
     }
   ],
   "shortcuts": [
@@ -78,12 +48,12 @@
     }
   ],
   "developer": {
-    "name": "GoalGenie",
-    "url": "https://goalgenie.onrender.com"
+    "name": "quickwin",
+    "url": "https://quickwin.onrender.com"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/kkibe/GoalGenie"
+    "url": "https://github.com/kkibe/quickwin"
   },
   "license": "ISC/MIT",
   "keywords": [

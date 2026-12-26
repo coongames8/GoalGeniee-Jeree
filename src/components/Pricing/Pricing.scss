@@ -4,8 +4,9 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  margin: 8px;
-  padding: 8px 12px;
+  //margin: 8px;
+  //padding: 8px 12px;
+  padding: 8px 4px;
   gap: 22px;
 
   // Country Selector
@@ -18,6 +19,8 @@
     position: relative;
     flex-wrap: wrap;
     width: 100%;
+
+    display: none;
 
     .selected-country {
       display: flex;

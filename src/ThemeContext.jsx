@@ -4,7 +4,7 @@ export const ThemeContext = createContext();
 
 export const ThemeContextProvider = ({ children }) => {
   const getInitialTheme = () => {
-    const stored = localStorage.getItem("gg-theme");
+    const stored = localStorage.getItem("qw-theme");
     if (stored === "light" || stored === "dark") return stored;
     return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   };
@@ -13,7 +13,7 @@ export const ThemeContextProvider = ({ children }) => {
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
-    localStorage.setItem("gg-theme", theme);
+    localStorage.setItem("qw-theme", theme);
   }, [theme]);
 
   const toggleTheme = () => {

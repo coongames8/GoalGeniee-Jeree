@@ -355,6 +355,8 @@
 .kora-payment-wrapper .country-selector {
   margin-bottom: 20px;
   position: relative;
+
+  display: none;
   .selected-country {
     display: flex;
     align-items: center;

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState, useRef } from 'react';
 import PostDetail from '../components/PostDetails/PostDetails';
 import { Error, NetworkWifi1Bar, Verified } from '@mui/icons-material';
 import { NavLink } from 'react-router-dom';
@@ -19,6 +19,8 @@ export default function Tips({ userData }) {
   const options = { year: 'numeric', month: 'long' };
   const date = new Date(); // current date
   const formattedDate = date.toLocaleDateString('en-US', options);
+
+  const filterRef = useRef(null);
 
   function formatDate(dateString) {
     // Create a new Date object from the input string
@@ -78,6 +80,17 @@ export default function Tips({ userData }) {
 
   useEffect(() => {
     days && setCurrentDate(days[days.length - 1])
+
+    const el = filterRef.current;
+    if (days && el) {
+      //el.scrollLeft = el.scrollWidth;
+
+      //Optional: Smooth Scroll on Launch
+      el.scrollTo({
+        left: el.scrollWidth,
+        behavior: 'smooth',
+      });
+    }
   }, [days]);
 
   useEffect(() => {
@@ -165,7 +178,7 @@ export default function Tips({ userData }) {
 
   return (
     <div className="tips">
-      <AppHelmet title={"Goal Genie"} location={'/'} />
+      <AppHelmet title={"QuickWin"} location={'/'} />
       <div className='container'>
         <div className="filter-wrapper">
           <p>{formattedDate}</p>
@@ -174,7 +187,7 @@ export default function Tips({ userData }) {
             <option value="premium">Premium</option>
           </select>
         </div>
-        <div className="filter">
+        <div className="filter" ref={filterRef}>
           {
             days && days.map((day) => {
               return <button className={`btn-filter ${(currentDate === day) && 'active'}`} onClick={() => setCurrentDate(day)} key={days.indexOf(day)} aria-label={day}>

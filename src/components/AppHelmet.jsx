@@ -1,16 +1,16 @@
 import { Helmet } from 'react-helmet-async';
 
-const SITE = 'Goal Genie';
-const BASE = 'https://goalgenie.onrender.com';
+const SITE = 'QuickWin';
+const BASE = 'https://quickwin.onrender.com';
 const DEFAULT_DESC = 'Get all the latest Fixed VIP Tips, Football Predictions, Betting Odds and livescores, results & fixtures for all leagues and competitions, including the Premier League, Championship and across the world.';
 const DEFAULT_IMG = `${BASE}/logo512.png`;
 
 const ROUTE_META = {
   '/': { title: 'Home', desc: 'Fixed VIP Football Tips, today\u2019s predictions, live odds and winning history for all major leagues.', keywords: 'football predictions today, VIP tips, fixed matches, betting odds, livescores' },
-  '/about': { title: 'About', desc: 'Learn about Goal Genie \u2014 our expert analysis, prediction accuracy and VIP membership benefits.', keywords: 'about goal genie, football prediction service, VIP membership' },
-  '/pay': { title: 'Pay', desc: 'Subscribe to Goal Genie VIP. Pay securely via M-Pesa, PayPal or cryptocurrency and unlock premium tips.', keywords: 'VIP subscription, pay, M-Pesa, PayPal, crypto payment, football tips' },
-  '/login': { title: 'Login', desc: 'Log in to your Goal Genie account to access VIP predictions and your dashboard.', keywords: 'goal genie login, account, VIP access' },
-  '/register': { title: 'Register', desc: 'Create a free Goal Genie account and start getting expert football predictions today.', keywords: 'goal genie register, sign up, free account, football predictions' },
+  '/about': { title: 'About', desc: 'Learn about QuickWin \u2014 our expert analysis, prediction accuracy and VIP membership benefits.', keywords: 'about QuickWin, football prediction service, VIP membership' },
+  '/pay': { title: 'Pay', desc: 'Subscribe to QuickWin VIP. Pay securely via M-Pesa, PayPal or cryptocurrency and unlock premium tips.', keywords: 'VIP subscription, pay, M-Pesa, PayPal, crypto payment, football tips' },
+  '/login': { title: 'Login', desc: 'Log in to your QuickWin account to access VIP predictions and your dashboard.', keywords: 'QuickWin login, account, VIP access' },
+  '/register': { title: 'Register', desc: 'Create a free QuickWin account and start getting expert football predictions today.', keywords: 'QuickWin register, sign up, free account, football predictions' },
 };
 
 export default function AppHelmet({ title, location }) {

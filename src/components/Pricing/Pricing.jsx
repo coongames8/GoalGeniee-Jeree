@@ -18,8 +18,8 @@ const countries = {
 // Base prices in KES (matching the plans)
 const BASE_PRICES = {
     silver: 250,
-    gold: 850,
-    platinum: 3000
+    gold: 800,
+    platinum: 2500
 };
 
 export default function Pricing() {
@@ -30,8 +30,8 @@ export default function Pricing() {
     const [showCountrySelector, setShowCountrySelector] = useState(false);
     const [convertedPrices, setConvertedPrices] = useState({
         silver: 250,
-        gold: 850,
-        platinum: 3000
+        gold: 800,
+        platinum: 2500
     });
     const [isLoadingRate, setIsLoadingRate] = useState(false);
 
@@ -128,7 +128,7 @@ export default function Pricing() {
         {
             id: 2,
             title: "Weekly Advantage",
-            price: 850,
+            price: 800,
             duration: "/Week",
             features: [
                 "7 days of full VIP prediction access",
@@ -139,7 +139,7 @@ export default function Pricing() {
         {
             id: 3,
             title: "Monthly Pro",
-            price: 3000,
+            price: 2500,
             duration: "/Month",
             features: [
                 "30 days of uninterrupted premium predictions",

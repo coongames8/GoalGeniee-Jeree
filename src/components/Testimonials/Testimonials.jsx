@@ -17,7 +17,7 @@ export default function Testimonials() {
                 <p>"{testimonial.text}"</p>
                 <div className="user">
                     <div className="name">- {testimonial.name}</div>
-                    <div className="country">{testimonial.country}</div>
+                    <div className="country">{testimonial.city}</div>
                 </div>
             </div>
             })

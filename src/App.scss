@@ -1,5 +1,5 @@
 /* ============================================================
-   Goal Genie — Global Theme & Base Styles
+   QuickWin — Global Theme & Base Styles
    Light + Dark mode via [data-theme] on <html>
    ============================================================ */
 
@@ -271,7 +271,7 @@ body {
 
   .btn {
     background: #fff;
-    color: var(--dark-blue);
+    color: var(--blue);
     box-shadow: var(--dark-shadow);
     &:hover {
       background: var(--surface-2);

@@ -17,8 +17,8 @@ export default function FlutterwavePayments({ setUserData }) {
   const [selectedCountry, setSelectedCountry] = useState("Kenya");
   const [convertedPrices, setConvertedPrices] = useState({
     daily: 250,
-    weekly: 850,
-    monthly: 3000,
+    weekly: 800,
+    monthly: 2500,
     yearly: 8500,
   });
   const [isLoadingRate, setIsLoadingRate] = useState(false);
@@ -31,16 +31,16 @@ export default function FlutterwavePayments({ setUserData }) {
 
   const priceOptions = {
     Daily: 250,
-    Weekly: 850,
-    Monthly: 3000,
+    Weekly: 800,
+    Monthly: 2500,
     Yearly: 8500,
   };
 
   // Subscription plans
   const subscriptionPlans = [
     { id: "daily", value: 250, label: "Daily VIP", period: "Daily" },
-    { id: "weekly", value: 850, label: "7 Days VIP", period: "Weekly" },
-    { id: "monthly", value: 3000, label: "30 Days VIP", period: "Monthly" },
+    { id: "weekly", value: 800, label: "7 Days VIP", period: "Weekly" },
+    { id: "monthly", value: 2500, label: "30 Days VIP", period: "Monthly" },
     { id: "yearly", value: 8500, label: "1 Year VIP", period: "Yearly" },
   ];
 

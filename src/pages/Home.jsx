@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react'
+import React, { useContext, useEffect, useState, useMemo } from 'react'
 import { getAllTips } from '../firebase';
 import AppHelmet from '../components/AppHelmet';
 import Flyer from '../components/Flyer/Flyer';
@@ -74,13 +74,27 @@ export default function Home({ userData }) {
       .slice(0, visibleTips);
   };
 
-  const visibleFilteredTips = getVisibleTips();
+  //const visibleFilteredTips = getVisibleTips();
+
+  const visibleFilteredTips = useMemo(() => {
+    if (!filteredTips) return [];
+    return filteredTips
+      .map(filteredTip => ({
+        ...filteredTip,
+        items: filteredTip.items.filter(
+          tip => tip.status === 'finished' && tip.premium === status
+        )
+      }))
+      .filter(filteredTip => filteredTip.items.length > 0)
+      .slice(0, visibleTips);
+  }, [filteredTips, status, visibleTips]);
+
   const hasMoreTips = filteredTips &&
     filteredTips.filter(filteredTip =>
       filteredTip.items.filter((tip) =>
         (tip.status === 'finished') && (tip.premium === status)
       ).length > visibleTips);
-
+      
   return (
     <div className='Home'>
       <AppHelmet title={"Home"} location={''} />
@@ -126,7 +140,7 @@ export default function Home({ userData }) {
                   <tbody>
                     {filteredTip.items.map(tip => {
                       return (
-                        <tr key={tip.id || filteredTip.items.indexOf(tip)}>
+                          <tr key={tip.id ?? `${filteredTip.date}-${tip.home}-${tip.away}-${tip.pick}`}>{/*<tr key={tip.id || filteredTip.items.indexOf(tip)}>*/}
                           <td>{tip.home}</td>
                           <td>{tip.away}</td>
                           <td>{tip.pick}</td>
@@ -169,8 +183,8 @@ export default function Home({ userData }) {
       <section>
         <div className="jobs-flyer" style={{ width: '100%', padding: '5px' }}>
           <h1>Join The Winning Team</h1>
-          <h1>Get VIP memmbership for 1 month with as little as KSH 3000.</h1>
-          <NavLink to={"/pay"} className='btn' onClick={() => setPrice(3000)}>Subscribe Now</NavLink>
+          <h1>Get VIP memmbership for 1 month with as little as KSH 2500.</h1>
+          <NavLink to={"/pay"} className='btn' onClick={() => setPrice(2500)}>Subscribe Now</NavLink>
         </div>
       </section>
     </div>
