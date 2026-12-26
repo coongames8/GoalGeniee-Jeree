@@ -1,81 +1,71 @@
-import { useState, useContext, useRef, useEffect } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { Check, CopyAll } from "@mui/icons-material";
 import NowPaymentsApi from "@nowpaymentsio/nowpayments-api-js";
 import { AuthContext } from "../../AuthContext";
 import { PriceContext } from "../../PriceContext";
-import {
-  SUBSCRIPTION_PLANS,
-  getSubscriptionPeriod,
-  getPlanName,
-  handleUpgrade,
-} from "./paymentUtils";
+import { DOLLAR_PLANS, getPlanName, handleUpgrade } from "./paymentUtils";
+import PlanSelector from "./PlanSelector";
 import Swal from "sweetalert2";
-import "./Payments.scss";
 
-const npApi = new NowPaymentsApi({ apiKey: "D7YT1YV-PCAM4ZN-HX9W5M1-H02KFCV" });
+const NP_API_KEY = "D7YT1YV-PCAM4ZN-HX9W5M1-H02KFCV";
+const npApi = new NowPaymentsApi({ apiKey: NP_API_KEY });
 
 export default function CryptoPayments({ setUserData }) {
   const { price, setPrice } = useContext(PriceContext);
   const { currentUser } = useContext(AuthContext);
-  const [currenciesArr, setCurrenciesArr] = useState(null);
+  const [currencies, setCurrencies] = useState(null);
   const [selectedCurrency, setSelectedCurrency] = useState("TUSD");
-  const addressRef = useRef();
   const [copied, setCopied] = useState(false);
-  const [payAmount, setPayAmount] = useState("");
-  const [payCurrency, setPayCurrency] = useState("");
-  const [address, setAddress] = useState("");
-  const [network, setNetwork] = useState("");
-  const [paymentId, setPaymentId] = useState(null);
+  const [payment, setPayment] = useState(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [isPolling, setIsPolling] = useState(false);
-  const pollingIntervalRef = useRef(null);
+  const addressRef = useRef();
+  const pollingRef = useRef(null);
 
-  // Crypto subscription plans (dollars)
-  const subscriptionPlans = SUBSCRIPTION_PLANS.dollars;
-
-  // Initialize price
   useEffect(() => {
-    setPrice(subscriptionPlans[0].value);
+    setPrice(DOLLAR_PLANS[0].value);
+    return () => clearInterval(pollingRef.current);
   }, []);
 
-  // Cleanup polling on unmount
   useEffect(() => {
-    return () => {
-      if (pollingIntervalRef.current) {
-        clearInterval(pollingIntervalRef.current);
-      }
-    };
+    fetch("https://api.nowpayments.io/v1/merchant/coins", {
+      headers: { "x-api-key": NP_API_KEY },
+    })
+      .then((res) => res.json())
+      .then((data) => setCurrencies(data.selectedCurrencies))
+      .catch((err) => console.error("Error fetching currencies:", err));
   }, []);
 
-  const getCryptoAddress = async () => {
+  const stopPolling = () => {
+    clearInterval(pollingRef.current);
+    pollingRef.current = null;
+    setIsPolling(false);
+  };
+
+  const selectCurrency = (currency) => {
+    setSelectedCurrency(currency);
+    setPayment(null);
+  };
+
+  const generateAddress = async () => {
     setIsGenerating(true);
-
     try {
-      const params = {
+      const response = await npApi.createPayment({
         price_amount: parseFloat(price),
         price_currency: "usd",
         pay_currency: selectedCurrency.toLowerCase(),
         order_id: `VIP-${getPlanName(price)}-${Date.now()}`,
         order_description: `${getPlanName(price)} VIP Subscription`,
-      };
-
-      const response = await npApi.createPayment(params);
-
-      setPayAmount(response.pay_amount);
-      setPayCurrency(response.pay_currency);
-      setAddress(response.pay_address);
-      setNetwork(response.network);
-      setPaymentId(response.payment_id);
-
+      });
+      setPayment(response);
       Swal.fire({
         title: "Address Generated!",
-        text: "Crypto payment address has been generated. Please send the exact amount to the address shown.",
+        text: "Please send the exact amount to the address shown.",
         icon: "success",
         timer: 3000,
         showConfirmButton: false,
       });
     } catch (error) {
-      console.error("Error generating address:", error);
       Swal.fire({
         title: "Error",
         text: "Failed to generate payment address. Please try again.",
@@ -87,71 +77,40 @@ export default function CryptoPayments({ setUserData }) {
     }
   };
 
-  const checkPaymentStatus = async () => {
-    if (!paymentId) return;
+  const checkStatus = async () => {
+    if (!payment) return false;
 
     try {
       const response = await fetch(
-        `https://api.nowpayments.io/v1/payment/${paymentId}`,
-        {
-          headers: {
-            "x-api-key": "D7YT1YV-PCAM4ZN-HX9W5M1-H02KFCV",
-          },
-        }
+        `https://api.nowpayments.io/v1/payment/${payment.payment_id}`,
+        { headers: { "x-api-key": NP_API_KEY } }
       );
-
       const data = await response.json();
-      console.log("Payment status:", data);
-
       const status = data.payment_status;
 
-      if (
-        status === "finished" ||
-        status === "confirmed" ||
-        status === "sending"
-      ) {
-        if (pollingIntervalRef.current) {
-          clearInterval(pollingIntervalRef.current);
-          pollingIntervalRef.current = null;
-        }
-        setIsPolling(false);
-
+      if (["finished", "confirmed", "sending"].includes(status)) {
+        stopPolling();
         Swal.fire({
           title: "Payment Successful! 🎉",
-          html: `
-            <div style="text-align: center;">
-              <i class="fas fa-check-circle" style="font-size: 48px; color: #10b981;"></i>
-              <h3 style="margin: 15px 0;">$${price} Paid</h3>
-              <p>Your VIP subscription payment was successful!</p>
-            </div>
-          `,
+          html: `<div style="text-align: center;">
+            <i class="fas fa-check-circle" style="font-size: 48px; color: #10b981;"></i>
+            <h3 style="margin: 15px 0;">$${price} Paid</h3>
+            <p>Your VIP subscription payment was successful!</p>
+          </div>`,
           icon: "success",
           confirmButtonText: "Activate Subscription",
-        }).then(() => {
-          handleUpgrade(currentUser, price, setUserData);
-        });
+        }).then(() => handleUpgrade(currentUser, price, setUserData));
         return true;
-      } else if (
-        status === "failed" ||
-        status === "refunded" ||
-        status === "expired"
-      ) {
-        if (pollingIntervalRef.current) {
-          clearInterval(pollingIntervalRef.current);
-          pollingIntervalRef.current = null;
-        }
-        setIsPolling(false);
+      }
 
+      if (["failed", "refunded", "expired"].includes(status)) {
+        stopPolling();
         Swal.fire({
           title: "Payment Failed",
           text: "Your payment was not successful. Please try again.",
           icon: "error",
           confirmButtonText: "Generate New Address",
-        }).then(() => {
-          setAddress("");
-          setPaymentId(null);
-        });
-        return false;
+        }).then(() => setPayment(null));
       }
       return false;
     } catch (error) {
@@ -161,7 +120,7 @@ export default function CryptoPayments({ setUserData }) {
   };
 
   const startPolling = () => {
-    if (!paymentId) {
+    if (!payment) {
       Swal.fire({
         title: "No Active Payment",
         text: "Please generate a payment address first.",
@@ -172,39 +131,24 @@ export default function CryptoPayments({ setUserData }) {
     }
 
     setIsPolling(true);
-
     Swal.fire({
       title: "Monitoring Payment",
-      html: `
-        <div style="text-align: center;">
-          <i class="fas fa-spinner fa-spin" style="font-size: 48px; color: #667eea;"></i>
-          <h3 style="margin: 15px 0;">Waiting for Payment</h3>
-          <p>We are monitoring the blockchain for your payment.</p>
-          <p style="font-size: 0.85rem; color: #666;">This will automatically update when payment is detected.</p>
-        </div>
-      `,
+      html: `<div style="text-align: center;">
+        <i class="fas fa-spinner fa-spin" style="font-size: 48px; color: #667eea;"></i>
+        <h3 style="margin: 15px 0;">Waiting for Payment</h3>
+        <p>We are monitoring the blockchain for your payment.</p>
+        <p style="font-size: 0.85rem; color: #666;">This will automatically update when payment is detected.</p>
+      </div>`,
       showConfirmButton: false,
       showCancelButton: true,
       cancelButtonText: "Stop Monitoring",
       didOpen: () => {
-        pollingIntervalRef.current = setInterval(async () => {
-          const completed = await checkPaymentStatus();
-          if (completed) {
-            Swal.close();
-          }
+        pollingRef.current = setInterval(async () => {
+          if (await checkStatus()) Swal.close();
         }, 10000);
-
-        setTimeout(() => {
-          checkPaymentStatus();
-        }, 2000);
+        setTimeout(checkStatus, 2000);
       },
-      willClose: () => {
-        if (pollingIntervalRef.current) {
-          clearInterval(pollingIntervalRef.current);
-          pollingIntervalRef.current = null;
-        }
-        setIsPolling(false);
-      },
+      willClose: stopPolling,
     });
   };
 
@@ -216,62 +160,15 @@ export default function CryptoPayments({ setUserData }) {
     setTimeout(() => setCopied(false), 1000);
   };
 
-  useEffect(() => {
-    const fetchCurrencies = async () => {
-      try {
-        const response = await fetch(
-          "https://api.nowpayments.io/v1/merchant/coins",
-          {
-            headers: { "x-api-key": "K80YG02-W464QP0-QR7E9EZ-QFY3ZGQ" },
-          }
-        );
-        const data = await response.json();
-        setCurrenciesArr(data.selectedCurrencies);
-      } catch (error) {
-        console.error("Error fetching currencies:", error);
-      }
-    };
-
-    fetchCurrencies();
-  }, []);
-
-  const handlePlanSelect = (planValue) => {
-    setPrice(planValue);
-    setAddress("");
-    setPaymentId(null);
-    if (pollingIntervalRef.current) {
-      clearInterval(pollingIntervalRef.current);
-      pollingIntervalRef.current = null;
-    }
-    setIsPolling(false);
-  };
-
-  const handleCurrencyChange = (currency) => {
-    setSelectedCurrency(currency);
-    setAddress("");
-    setPaymentId(null);
+  const selectPlan = (value) => {
+    setPrice(value);
+    setPayment(null);
+    stopPolling();
   };
 
   return (
     <div className="crypto-payment-wrapper">
-      <div className="plan-selector">
-        {subscriptionPlans.map((plan) => (
-          <label
-            key={plan.id}
-            className={`plan-option ${price === plan.value ? "active" : ""}`}
-          >
-            <input
-              type="radio"
-              name="subscription-plan"
-              value={plan.value}
-              checked={price === plan.value}
-              onChange={() => handlePlanSelect(plan.value)}
-            />
-            <span className="plan-label">{plan.label}</span>
-            <span className="plan-price">{plan.price}</span>
-          </label>
-        ))}
-      </div>
+      <PlanSelector plans={DOLLAR_PLANS} onChange={selectPlan} />
 
       <div className="crypto-details">
         <h3>CRYPTO PAYMENT DETAILS</h3>
@@ -280,10 +177,10 @@ export default function CryptoPayments({ setUserData }) {
           <label>Select Currency:</label>
           <select
             value={selectedCurrency}
-            onChange={(e) => handleCurrencyChange(e.target.value)}
+            onChange={(e) => selectCurrency(e.target.value)}
             className="glass-select"
           >
-            {currenciesArr?.map((currency) => (
+            {currencies?.map((currency) => (
               <option key={currency} value={currency}>
                 {currency}
               </option>
@@ -291,44 +188,40 @@ export default function CryptoPayments({ setUserData }) {
           </select>
         </div>
 
-        {address ? (
+        {payment ? (
           <>
             <div className="payment-info">
               <p>
                 Amount:{" "}
                 <span>
-                  {payAmount} {payCurrency?.toUpperCase()}
+                  {payment.pay_amount} {payment.pay_currency?.toUpperCase()}
                 </span>
               </p>
               <p>
-                Network: <span>{network?.toUpperCase()}</span>
+                Network: <span>{payment.network?.toUpperCase()}</span>
               </p>
               <p>
-                Address: <span>{address}</span>
+                Address: <span>{payment.pay_address}</span>
               </p>
             </div>
 
             <div className="address-copy">
               <input
                 type="text"
-                value={address || ""}
+                value={payment.pay_address}
                 readOnly
                 ref={addressRef}
                 className="glass-input"
               />
               <button onClick={handleCopy} className="copy-btn">
-                {copied ? (
-                  <Check className="icon" />
-                ) : (
-                  <CopyAll className="icon" />
-                )}
+                {copied ? <Check className="icon" /> : <CopyAll className="icon" />}
               </button>
             </div>
 
             <div className="crypto-actions">
               <button
                 className="generate-address-btn"
-                onClick={getCryptoAddress}
+                onClick={generateAddress}
                 disabled={isGenerating}
               >
                 {isGenerating ? "Generating..." : "Generate New Address"}
@@ -351,12 +244,10 @@ export default function CryptoPayments({ setUserData }) {
         ) : (
           <button
             className="generate-address-btn full-width"
-            onClick={getCryptoAddress}
+            onClick={generateAddress}
             disabled={isGenerating}
           >
-            {isGenerating
-              ? "Generating Address..."
-              : "Generate Payment Address"}
+            {isGenerating ? "Generating Address..." : "Generate Payment Address"}
           </button>
         )}
       </div>

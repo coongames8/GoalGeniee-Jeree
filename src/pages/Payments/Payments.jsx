@@ -1,40 +1,32 @@
-import { useState, useCallback } from "react";
-import CryptoPayments from "./CryptoPayments";
-import PaypalPayments from "./PaypalPayments";
-import KoraPaymentsV1 from "./KoraPaymentsV1";
-import PaystackPaymentsV1 from "./PaystackPaymentsV1";
-import FlutterwavePayments from "./FlutterwavePayments";
-import AppHelmet from "../../components/AppHelmet";
-import "./Payments.scss";
+import { useCallback, useState } from "react";
 import { useCurrency } from "../../CurrencyContext";
+import AppHelmet from "../../components/AppHelmet";
+import CryptoPayments from "./CryptoPayments";
+import KoraPayments from "./KoraPayments";
+import PaystackPayments from "./PaystackPayments";
 
 export default function Payments({ setUserData }) {
   const [paymentType, setPaymentType] = useState("mpesa");
-  const { getCurrencyCode} = useCurrency();
+  const { getCurrencyCode } = useCurrency();
 
   const handlePaymentChange = useCallback((e) => {
     setPaymentType(e.target.value);
   }, []);
 
-  const renderPaymentType = useCallback(() => {
-    // Add a key to force re-render when payment type changes
-    const key = paymentType;
-    
-    switch (paymentType) {
-      case "paypal":
-        return <PaypalPayments key={key} setUserData={setUserData} />;
-      case "crypto":
-        return <CryptoPayments key={key} setUserData={setUserData} />;
-      case "mpesa":
-        return getCurrencyCode() === "KES" ? <PaystackPaymentsV1 setUserData={setUserData} /> : (getCurrencyCode() === "NGN" ? <KoraPaymentsV1 setUserData={setUserData} /> : FlutterwavePayments);
-      default:
-        return getCurrencyCode() === "KES" ? <PaystackPaymentsV1 setUserData={setUserData} /> : (getCurrencyCode() === "NGN" ? <KoraPaymentsV1 setUserData={setUserData} /> : FlutterwavePayments);
+  const renderPaymentType = () => {
+    if (paymentType === "crypto") {
+      return <CryptoPayments setUserData={setUserData} />;
     }
-  }, [paymentType, setUserData]);
+    return getCurrencyCode() === "KES" ? (
+      <PaystackPayments setUserData={setUserData} />
+    ) : (
+      <KoraPayments setUserData={setUserData} />
+    );
+  };
 
   return (
     <div className="payments">
-      <AppHelmet title={"Pay"} location={"/pay"} />
+      <AppHelmet title="Pay" location="/pay" />
       <div className="wrapper">
         <h2>Select Payment Method</h2>
         <form className="method">
@@ -49,17 +41,6 @@ export default function Payments({ setUserData }) {
             />
             <label htmlFor="mpesa">Mobile Payments 📲</label>
           </fieldset>
-          {/*<fieldset>
-            <input
-              name="payment-method"
-              type="radio"
-              value="paypal"
-              id="paypal"
-              checked={paymentType === "paypal"}
-              onChange={handlePaymentChange}
-            />
-            <label htmlFor="paypal">PayPal 💳</label>
-          </fieldset>*/}
           <fieldset>
             <input
               name="payment-method"

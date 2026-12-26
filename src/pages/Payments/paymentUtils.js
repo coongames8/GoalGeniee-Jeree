@@ -2,71 +2,27 @@ import { doc, setDoc } from "firebase/firestore";
 import { db, getUser } from "../../firebase";
 import Swal from "sweetalert2";
 
-// Subscription plans mapping for different payment methods
-export const SUBSCRIPTION_PLANS = {
-  shillings: [
-    {
-      id: "daily",
-      value: 250,
-      label: "Daily VIP",
-      price: "KSH 250",
-      period: "Daily",
-    },
-    {
-      id: "weekly",
-      value: 800,
-      label: "7 Days VIP",
-      price: "KSH 800",
-      period: "Weekly",
-    },
-    {
-      id: "monthly",
-      value: 2500,
-      label: "30 Days VIP",
-      price: "KSH 2500",
-      period: "Monthly",
-    },
-    {
-      id: "yearly",
-      value: 8500,
-      label: "1 Year VIP",
-      price: "KSH 8500",
-      period: "Yearly",
-    },
-  ],
-  dollars: [
-    { id: "2", value: 2, label: "Daily", price: "$2", period: "Daily" },
-    { id: "7", value: 7, label: "Weekly", price: "$7", period: "Weekly" },
-    {
-      id: "23",
-      value: 23,
-      label: "Monthly",
-      price: "$23",
-      period: "Monthly",
-    },
-    { id: "65", value: 65, label: "Yearly", price: "$65", period: "Yearly" },
-  ],
-};
+// Plans priced in KES (converted to the user's currency at display time)
+export const PLANS = [
+  { id: "daily", value: 250, label: "Daily VIP" },
+  { id: "weekly", value: 800, label: "7 Days VIP" },
+  { id: "monthly", value: 2500, label: "30 Days VIP" },
+  { id: "yearly", value: 8500, label: "1 Year VIP" },
+];
 
-// Get subscription period based on price
-export const getSubscriptionPeriod = (price) => {
-  if (price === 250 || price === 2) return "Daily";
-  if (price === 800 || price === 7) return "Weekly";
-  if (price === 2500 || price === 23) return "Monthly";
-  if (price === 8500 || price === 65) return "Yearly";
-  return "Weekly";
-};
+// Fixed USD plans for crypto payments
+export const DOLLAR_PLANS = [
+  { id: "daily", value: 2, label: "Daily", price: "$2" },
+  { id: "weekly", value: 7, label: "Weekly", price: "$7" },
+  { id: "monthly", value: 23, label: "Monthly", price: "$23" },
+  { id: "yearly", value: 65, label: "Yearly", price: "$65" },
+];
 
-// Get plan name based on price
 export const getPlanName = (price) => {
-  if (price === 250 || price === 2) return "Daily";
-  if (price === 800 || price === 7) return "Weekly";
-  if (price === 2500 || price === 23) return "Monthly";
-  if (price === 8500 || price === 65) return "Yearly";
-  return "Weekly";
+  const plan = [...PLANS, ...DOLLAR_PLANS].find((p) => p.value === price);
+  return plan ? plan.label.replace(" VIP", "") : "Weekly";
 };
 
-// Handle user upgrade after successful payment
 export const handleUpgrade = async (currentUser, price, setUserData) => {
   try {
     const userDocRef = doc(db, "users", currentUser.email);
@@ -76,7 +32,7 @@ export const handleUpgrade = async (currentUser, price, setUserData) => {
         email: currentUser.email,
         username: currentUser.email,
         isPremium: true,
-        subscription: getSubscriptionPeriod(price),
+        subscription: getPlanName(price),
         subDate: new Date().toISOString(),
       },
       { merge: true }
@@ -85,7 +41,7 @@ export const handleUpgrade = async (currentUser, price, setUserData) => {
 
     Swal.fire({
       title: "Upgrade Successful! 🎉",
-      html: `You have upgraded to ${getSubscriptionPeriod(price)} VIP`,
+      html: `You have upgraded to ${getPlanName(price)} VIP`,
       icon: "success",
       confirmButtonText: "Continue",
     }).then(() => {
@@ -100,66 +56,20 @@ export const handleUpgrade = async (currentUser, price, setUserData) => {
   }
 };
 
-// Format phone number for M-Pesa
 export const formatPhoneNumber = (phone) => {
-  let p = phone.toString().replace(/\D/g, "");
+  const p = phone.toString().replace(/\D/g, "");
 
-  if (p.startsWith("0")) {
-    return "254" + p.substring(1);
-  }
-  if (p.startsWith("7") || p.startsWith("1")) {
-    return "254" + p;
-  }
-  if (p.startsWith("254")) {
-    return p;
-  }
-  if (phone.toString().startsWith("+")) {
-    return p;
-  }
+  if (p.startsWith("0")) return "254" + p.substring(1);
+  if (p.startsWith("7") || p.startsWith("1")) return "254" + p;
   return p;
 };
 
-// Validate Kenyan phone number
 export const isValidPhoneNumber = (phone) => {
-  let p = phone.toString().replace(/\D/g, "");
+  const p = phone.toString().replace(/\D/g, "");
 
-  const isValidKenyan =
+  return (
     (p.length === 10 && (p.startsWith("07") || p.startsWith("01"))) ||
     (p.length === 12 && p.startsWith("254")) ||
-    (p.length === 9 && (p.startsWith("7") || p.startsWith("1")));
-
-  return isValidKenyan;
-};
-
-// Generate random email (fallback)
-export const generateRandomEmail = () => {
-  const letters = "abcdefghijklmnopqrstuvwxyz";
-  const numbers = "0123456789";
-  const domains = ["gmail.com", "yahoo.com", "outlook.com"];
-
-  let username = "";
-  const usernameLength = Math.floor(Math.random() * 5) + 8;
-
-  for (let i = 0; i < usernameLength; i++) {
-    if (i < 6) {
-      username += letters.charAt(Math.floor(Math.random() * letters.length));
-    } else {
-      if (Math.random() < 0.6) {
-        username += letters.charAt(Math.floor(Math.random() * letters.length));
-      } else {
-        username += numbers.charAt(Math.floor(Math.random() * numbers.length));
-      }
-    }
-  }
-
-  const domain = domains[Math.floor(Math.random() * domains.length)];
-  return `${username}@${domain}`;
-};
-
-// Get default plan for payment type
-export const getDefaultPlan = (paymentType) => {
-  if (paymentType === "crypto" || paymentType === "paypal") {
-    return SUBSCRIPTION_PLANS.dollars[0];
-  }
-  return SUBSCRIPTION_PLANS.shillings[0];
+    (p.length === 9 && (p.startsWith("7") || p.startsWith("1")))
+  );
 };
